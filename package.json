@@ -1,0 +1,17 @@
+{
+  "name": "telo-website",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "pnpm --filter ./site run dev",
+    "build": "pnpm --filter ./site run build",
+    "test": "pnpm --filter ./site run test",
+    "typecheck": "pnpm --filter ./site run typecheck",
+    "check:addresses": "pnpm --filter ./site run check:addresses"
+  }
+}

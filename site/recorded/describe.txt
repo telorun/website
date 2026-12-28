@@ -1,0 +1,67 @@
+Expenses  Telo.Application  1.0.0
+
+Inputs
+  ports.http  env PORT  Telo.TcpPort  default 8080
+    read by server at listen.port
+  needs.state  Telo.DurableDirectory  required
+    path  TELO_NEED_STATE__PATH  required
+    read by db at file
+    read by payExpense at journal.directory
+    read by  at directory
+
+Boot
+  1. migrate  SQLite.Schema
+  2. server  Http.Server
+  3. resumer  Local.Resumer
+
+Entry points
+  server › mounts path=/api/approvals › mount › approvals › routes path=/ method=POST › handler → payExpense  [trigger.inbound]
+
+Resources
+  migrate  SQLite.Schema
+    connection → db  SQLite.Connection  [dependency]
+      reads resources.state.path → state  Telo.DurableDirectory
+        throws any other code
+    tables → expensesTable  SQLite.Table  [dependency]
+  server  Http.Server
+    mounts path=/api/expenses
+      declares Crud.Api
+        connection → db  SQLite.Connection  [dependency]  (see above)
+        collection → expenses  Crud.Collection  [dependency]
+          table → expensesTable  SQLite.Table  [dependency]  (see above)
+    mounts path=/api/approvals
+      mount → approvals  Http.Api  [dependency]
+        routes path=/ method=POST
+          handler → payExpense  Local.Workflow  [trigger.inbound]
+            inputs {id: !cel "request.body.id" : int}
+            zone at steps: replayed, repeated
+            approve  invoke
+              invoke → setStatus  Telo.Sequence  [call]
+                inputs {id: !cel "inputs.id", status: "approved"}
+                update  invoke
+                  declares SQLite.Command
+                    connection → db  SQLite.Connection  [dependency]  (see above)
+                inputType declares Telo.JsonSchema
+            bankTransfer  invoke
+              declares Timer.Delay
+            markPaid  invoke
+              invoke → setStatus  Telo.Sequence  [call]  (see above)
+                inputs {id: !cel "inputs.id", status: "paid"}
+            journal declares Journal.Journal
+              reads resources.state.path → state  Telo.DurableDirectory  (see above)
+    mounts path=/
+      mount → screen  UiReact.App  [dependency]
+        theme → defaultTheme  UiReact.Theme  from UiReact  [dependency]
+        router declares Ui.PageRouter
+          pages[0] declares Ui.Page
+            ref declares Ui.Listing
+              source → expensesSource  CrudUi.CollectionSource  [dependency]
+                collection → expenses  Crud.Collection  [dependency]  (see above)
+              to declares Ui.OpenPage
+              mutation declares Ui.Mutation
+                inputModel declares Telo.JsonSchema
+          pages[1] declares newExpense  Ui.Page
+            ref declares Ui.Form
+              source → expensesSource  CrudUi.CollectionSource  [dependency]  (see above)
+  resumer  Local.Resumer
+    workflow → payExpense  Local.Workflow  [call, dependency]  (see above)

@@ -1,0 +1,173 @@
+kind: Telo.Application
+metadata: { name: Expenses, version: 1.0.0 }
+lang: en
+imports:
+  Http: oci://ghcr.io/telorun/http-server@0.52.0
+  SQLite: oci://ghcr.io/telorun/sqlite@0.20.1
+  Crud: oci://ghcr.io/telorun/crud@0.46.0
+  CrudUi: oci://ghcr.io/telorun/crud-ui@0.18.0
+  Ui: oci://ghcr.io/telorun/ui@0.23.0
+  UiReact: oci://ghcr.io/telorun/ui-react@0.27.0
+  Local: oci://ghcr.io/telorun/durable-local@0.11.0
+  Journal: oci://ghcr.io/telorun/durable-journal-file@0.13.0
+  Timer: oci://ghcr.io/telorun/timer@0.12.0
+targets: [!ref migrate, !ref server, !ref resumer]
+ports: { http: { env: PORT, protocol: http, default: 8080 } }
+needs: { state: { kind: Telo.DurableDirectory } }
+---
+kind: Telo.JsonSchema
+metadata: { name: NewExpense }
+schema:
+  type: object
+  required: [employee, reason, amount]
+  additionalProperties: false
+  properties:
+    employee: { type: string, title: Employee, minLength: 1 }
+    reason: { type: string, title: Reason, minLength: 1 }
+    amount: { type: integer, title: Amount, minimum: 1 }
+---
+kind: Telo.JsonSchema
+metadata: { name: Expense }
+extends: NewExpense
+schema:
+  type: object
+  required: [id, status]
+  properties:
+    id: { type: integer }
+    status: { title: Status, enum: [submitted, approved, paid] }
+---
+kind: SQLite.Connection
+metadata: { name: db }
+file: !cel "resources.state.path.joinPath('expenses.db')"
+---
+kind: SQLite.Table
+metadata: { name: expensesTable }
+table: expenses
+columns:
+  id: { type: integer, primaryKey: true, identity: always }
+  employee: { type: text, nullable: false }
+  reason: { type: text, nullable: false }
+  amount: { type: integer, nullable: false }
+  status: { type: text, nullable: false, default: submitted }
+---
+kind: SQLite.Schema
+metadata: { name: migrate }
+connection: !ref db
+tables: [!ref expensesTable]
+---
+kind: Crud.Collection
+metadata: { name: expenses }
+model: !ref Expense
+table: !ref expensesTable
+schemas: { list: !ref Expense, create: !ref NewExpense, update: !ref NewExpense }
+query:
+  filters: [{ property: status, operator: eq }]
+  sort: [{ property: amount }]
+---
+kind: Http.Server
+metadata: { name: server }
+listen: { port: !cel "ports.http" }
+mounts:
+  - path: /api/expenses
+    mount: { kind: Crud.Api, connection: !ref db, singular: expense, plural: expenses, collection: !ref expenses }
+  - { path: /api/approvals, mount: !ref approvals }
+  - { path: /, mount: !ref screen }
+---
+kind: CrudUi.CollectionSource
+metadata: { name: expensesSource }
+collection: !ref expenses
+basePath: /api/expenses
+---
+kind: UiReact.App
+metadata: { name: screen }
+title: Expenses
+theme: !ref UiReact.defaultTheme
+router:
+  kind: Ui.PageRouter
+  pages:
+    - kind: Ui.Page
+      path: /
+      title: Expenses
+      children:
+        - { type: text, text: Expenses, style: title }
+        - type: composite
+          ref:
+            kind: Ui.Listing
+            source: !ref expensesSource
+            model: !ref Expense
+            create: { to: { kind: Ui.OpenPage, page: !ref newExpense } }
+            rowActions:
+              - label: Approve
+                mutation:
+                  kind: Ui.Mutation
+                  inputModel:
+                    kind: Telo.JsonSchema
+                    schema: { type: object, required: [id], properties: { id: { type: integer } } }
+                  url: /api/approvals
+                inputs: { id: !cel "row.id" }
+                enabled: { condition: !cel "row.status == 'submitted'", message: Already approved }
+    - kind: Ui.Page
+      metadata: { name: newExpense }
+      path: /new
+      title: New expense
+      children:
+        - type: composite
+          ref: { kind: Ui.Form, model: !ref NewExpense, record: { source: !ref expensesSource } }
+---
+kind: Http.Api
+metadata: { name: approvals }
+routes:
+  - request:
+      path: /
+      method: POST
+      schema:
+        body: { type: object, required: [id], properties: { id: { type: integer } } }
+    handler: !ref payExpense
+    inputs: { id: !cel "request.body.id" }
+    returns:
+      - status: 202
+        content: { application/json: { body: !cel "result" } }
+---
+kind: Local.Workflow
+metadata: { name: payExpense }
+journal:
+  kind: Journal.Journal
+  directory: !cel "resources.state.path.joinPath('runs')"
+runId: !cel "'expense-' + string(inputs.id)"
+onConflict: attach
+inputs: { id: !cel "inputs.id" }
+steps:
+  - name: approve
+    invoke: !ref setStatus
+    inputs: { id: !cel "inputs.id", status: approved }
+  - name: bankTransfer
+    invoke: { kind: Timer.Delay }
+    inputs: { duration: 8s, value: {} }
+  - name: markPaid
+    invoke: !ref setStatus
+    inputs: { id: !cel "inputs.id", status: paid }
+---
+kind: Telo.Sequence
+metadata: { name: setStatus }
+inputType:
+  kind: Telo.JsonSchema
+  schema:
+    type: object
+    required: [id, status]
+    properties: { id: { type: integer }, status: { type: string } }
+steps:
+  - name: update
+    invoke:
+      kind: SQLite.Command
+      connection: !ref db
+      outputType:
+        kind: Telo.JsonSchema
+        schema: { type: object, required: [rows, rowCount], properties: { rows: { type: array }, rowCount: { type: integer } } }
+    inputs:
+      sql: !sql "UPDATE expenses SET status = ${{ inputs.status }} WHERE id = ${{ inputs.id }}"
+outputs: { updated: true }
+---
+kind: Local.Resumer
+metadata: { name: resumer }
+workflow: !ref payExpense
+interval: 2s

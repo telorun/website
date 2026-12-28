@@ -1,0 +1,66 @@
+kind: Telo.Application
+metadata: { name: Expenses, version: 1.0.0 }
+lang: en
+imports:
+  Http: oci://ghcr.io/telorun/http-server@0.52.0
+  SQLite: oci://ghcr.io/telorun/sqlite@0.20.1
+  Crud: oci://ghcr.io/telorun/crud@0.46.0
+targets: [!ref migrate, !ref server]
+ports: { http: { env: PORT, protocol: http, default: 8080 } }
+needs: { state: { kind: Telo.DurableDirectory } }
+---
+kind: Telo.JsonSchema
+metadata: { name: NewExpense }
+schema:
+  type: object
+  required: [employee, reason, amount]
+  additionalProperties: false
+  properties:
+    employee: { type: string, title: Employee, minLength: 1 }
+    reason: { type: string, title: Reason, minLength: 1 }
+    amount: { type: integer, title: Amount, minimum: 1 }
+---
+kind: Telo.JsonSchema
+metadata: { name: Expense }
+extends: NewExpense
+schema:
+  type: object
+  required: [id, status]
+  properties:
+    id: { type: integer }
+    status: { title: Status, enum: [submitted, approved, paid] }
+---
+kind: SQLite.Connection
+metadata: { name: db }
+file: !cel "resources.state.path.joinPath('expenses.db')"
+---
+kind: SQLite.Table
+metadata: { name: expensesTable }
+table: expenses
+columns:
+  id: { type: integer, primaryKey: true, identity: always }
+  employee: { type: text, nullable: false }
+  reason: { type: text, nullable: false }
+  amount: { type: integer, nullable: false }
+  status: { type: text, nullable: false, default: submitted }
+---
+kind: SQLite.Schema
+metadata: { name: migrate }
+connection: !ref db
+tables: [!ref expensesTable]
+---
+kind: Crud.Collection
+metadata: { name: expenses }
+model: !ref Expense
+table: !ref expensesTable
+schemas: { list: !ref Expense, create: !ref NewExpense, update: !ref NewExpense }
+query:
+  filters: [{ property: status, operator: eq }]
+  sort: [{ property: amount }]
+---
+kind: Http.Server
+metadata: { name: server }
+listen: { port: !cel "ports.http" }
+mounts:
+  - path: /api/expenses
+    mount: { kind: Crud.Api, connection: !ref db, singular: expense, plural: expenses, collection: !ref expenses }
