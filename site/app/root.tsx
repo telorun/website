@@ -1,4 +1,5 @@
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import geistExtended from "@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2?url";
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
@@ -8,6 +9,9 @@ import { isRouteErrorResponse, Links, Meta, Outlet } from "react-router";
 import type { Route } from "./+types/root";
 import { SiteFooter } from "./components/SiteFooter.tsx";
 import { SiteHeader } from "./components/SiteHeader.tsx";
+import { typeset } from "./i18n/format.ts";
+import type { Locale } from "./i18n/locales.ts";
+import { messagesOf, useLocale, useMessages } from "./i18n/messages.tsx";
 import stylesheet from "./styles.css?url";
 import { THEME_SCRIPT } from "./theme.ts";
 
@@ -28,25 +32,36 @@ const DEV_PREAMBLE =
 // No hydration: a page is complete as written, and this adds behaviour to it.
 const CLIENT_SCRIPT = import.meta.env.DEV ? "/app/client/main.ts" : "/client/main.js";
 
+/** The words of the scripts, in the language of the page. */
+function clientMessages(locale: Locale): string {
+  const messages = Object.entries({ ...messagesOf(locale, "client"), ...messagesOf(locale, "app") });
+  return JSON.stringify(Object.fromEntries(messages.map(([key, text]) => [key, typeset(text, locale)]))).replaceAll("<", "\\u003c");
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const locale = useLocale();
+  const { t } = useMessages("common");
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <Meta />
         <Links />
+        {/* The letters English does without. */}
+        {(locale === "pl" || locale === "cs") && <link {...fontPreload(geistExtended)} />}
       </head>
       <body>
         <a className="skip" href="#content">
-          Skip to the content
+          {t("skip")}
         </a>
         <SiteHeader />
         <main id="content">{children}</main>
         <SiteFooter />
         {import.meta.env.DEV && <script dangerouslySetInnerHTML={{ __html: DEV_PREAMBLE }} />}
         {import.meta.env.DEV && <script type="module" src="/@vite/client" />}
+        <script id="client-messages" type="application/json" dangerouslySetInnerHTML={{ __html: clientMessages(locale) }} />
         <script type="module" src={CLIENT_SCRIPT} />
       </body>
     </html>

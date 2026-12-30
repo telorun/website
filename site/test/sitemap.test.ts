@@ -9,8 +9,8 @@ import { lastChanged, sitemap } from "../content/hosting/sitemap.ts";
 
 test("the sitemap lists each page with the date it last changed", () => {
   assert.equal(
-    sitemap([{ url: "https://telo.run/", lastmod: "2027-01-18" }]),
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://telo.run/</loc><lastmod>2027-01-18</lastmod></url>\n</urlset>\n',
+    sitemap([{ url: "https://telo.run/", lastmod: "2027-01-18", alternates: [{ language: "pl", url: "https://telo.run/pl" }] }]),
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>https://telo.run/</loc><lastmod>2027-01-18</lastmod><xhtml:link rel="alternate" hreflang="pl" href="https://telo.run/pl"/></url>\n</urlset>\n',
   );
 });
 

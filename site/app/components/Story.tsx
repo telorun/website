@@ -3,29 +3,32 @@
 import type { ReactNode } from "react";
 
 import type { Stage } from "../content/story.server.ts";
+import { useMessages } from "../i18n/messages.tsx";
 import { CodeWindow, ManifestLines } from "./Code.tsx";
 
 const IDS = ["step-api", "step-screen", "step-payment"];
-const NAMES = ["API", "Screen", "Payment"];
+const NAMES = ["story.api", "story.screen", "story.payment"] as const;
 
 export function Story({ stages, children }: { stages: Stage[]; children: ReactNode[] }) {
+  const { t } = useMessages("home");
+  const { t: live } = useMessages("client");
   return (
     <div className="story" data-story>
       <div className="stage" data-stage hidden>
         <div className="code" data-copy-scope>
           <div className="bar">
-            <nav className="stage-tabs" aria-label="Steps of the manifest">
+            <nav className="stage-tabs" aria-label={t("story.steps")}>
               {NAMES.map((name, index) => (
                 <a key={name} href={`#${IDS[index]}`} data-stage-link={index}>
-                  {name}
+                  {t(name)}
                 </a>
               ))}
             </nav>
             <span className="note" data-stage-count>
-              {stages[0].total} lines
+              {live("story.lines", { count: stages[0].total })}
             </span>
             <button type="button" className="copy" data-copy>
-              <span aria-live="polite">Copy</span>
+              <span aria-live="polite">{live("copy")}</span>
             </button>
           </div>
           <div data-stage-code />
@@ -37,20 +40,20 @@ export function Story({ stages, children }: { stages: Stage[]; children: ReactNo
             <div className="prose">{children[index]}</div>
             <div className="step-code">
               <CodeWindow
-                label={index === 0 ? "telo.yaml" : "telo.yaml, added lines"}
-                note={`${stage.total} lines in all`}
+                label={index === 0 ? "telo.yaml" : t("story.added")}
+                note={t("story.total", { count: stage.total })}
                 copy={index === 0}
               >
                 <div data-full={index === 0 ? "" : undefined}>
-                  <ManifestLines lines={stage.excerpt} label={index === 0 ? "telo.yaml" : `Lines added in step ${index + 1}`} />
+                  <ManifestLines lines={stage.excerpt} label={index === 0 ? "telo.yaml" : t("story.added-label", { step: index + 1 })} />
                 </div>
               </CodeWindow>
               {index > 0 && (
                 <details>
-                  <summary>The whole file, {stage.total} lines</summary>
-                  <CodeWindow label="telo.yaml" note="added lines marked" copy>
+                  <summary>{t("story.whole", { count: stage.total })}</summary>
+                  <CodeWindow label="telo.yaml" note={t("story.marked")} copy>
                     <div data-full>
-                      <ManifestLines lines={stage.full} label={`telo.yaml after step ${index + 1}`} />
+                      <ManifestLines lines={stage.full} label={t("story.whole-label", { step: index + 1 })} />
                     </div>
                   </CodeWindow>
                 </details>

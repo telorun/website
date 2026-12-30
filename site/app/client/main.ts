@@ -1,5 +1,7 @@
 // Everything a page does with scripts. A page is complete without them.
 import { startDemos } from "./demos.ts";
+import { startLanguageMenu } from "./language.ts";
+import { message } from "./messages.ts";
 import { startStory } from "./story.ts";
 
 const resets = new WeakMap<Element, number>();
@@ -9,13 +11,13 @@ function copy(button: Element): void {
   const say = (text: string) => {
     button.querySelector("span")!.textContent = text;
     clearTimeout(resets.get(button));
-    resets.set(button, window.setTimeout(() => (button.querySelector("span")!.textContent = "Copy"), 1600));
+    resets.set(button, window.setTimeout(() => (button.querySelector("span")!.textContent = message("copy")), 1600));
   };
   navigator.clipboard.writeText((block.textContent ?? "").replace(/\n$/, "")).then(
-    () => say("Copied"),
+    () => say(message("copied")),
     (error) => {
       console.warn("Copying to the clipboard failed.", error);
-      say("Select the text instead");
+      say(message("copy.failed"));
     },
   );
 }
@@ -25,6 +27,7 @@ document.addEventListener("click", (event) => {
   if (button) copy(button);
 });
 
+startLanguageMenu();
 startStory();
 startDemos();
 

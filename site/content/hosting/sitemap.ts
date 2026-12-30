@@ -1,8 +1,18 @@
 import { execFileSync } from "node:child_process";
 
-export function sitemap(entries: { url: string; lastmod: string }[]): string {
-  const rows = entries.map((e) => `  <url><loc>${e.url}</loc><lastmod>${e.lastmod}</lastmod></url>`);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</urlset>\n`;
+interface Entry {
+  url: string;
+  lastmod: string;
+  /** The page in every language, itself included. */
+  alternates: { language: string; url: string }[];
+}
+
+export function sitemap(entries: Entry[]): string {
+  const rows = entries.map((e) => {
+    const alternates = e.alternates.map((a) => `<xhtml:link rel="alternate" hreflang="${a.language}" href="${a.url}"/>`);
+    return `  <url><loc>${e.url}</loc><lastmod>${e.lastmod}</lastmod>${alternates.join("")}</url>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${rows.join("\n")}\n</urlset>\n`;
 }
 
 export const robots = (origin: string) => `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`;

@@ -1,7 +1,11 @@
 // What the three audience pages share: a hero with real output beside it, and groups of points.
 import type { ReactNode } from "react";
 
+import { useLocalPath, useMessages } from "../i18n/messages.tsx";
+
 export function AudienceHero({ title, lede, actions, children }: { title: string; lede: string; actions: ReactNode; children: ReactNode }) {
+  const { t } = useMessages("common");
+  const to = useLocalPath();
   return (
     <div className="hero">
       <div className="wrap">
@@ -9,8 +13,8 @@ export function AudienceHero({ title, lede, actions, children }: { title: string
           <h1>{title}</h1>
           <p className="lede">{lede}</p>
           <div className="row">
-            <a className="button light" href="/#start">
-              Get started
+            <a className="button light" href={to("/#start")}>
+              {t("header.start")}
             </a>
             {actions}
           </div>
@@ -27,6 +31,7 @@ export interface Group {
 }
 
 export function Points({ group }: { group: Group }) {
+  const { t } = useMessages("common");
   return (
     <div className="group">
       <h2>{group.title}</h2>
@@ -35,7 +40,7 @@ export function Points({ group }: { group: Group }) {
           <div key={point.title}>
             <dt>
               {point.title}
-              {point.planned && <span className="planned">Planned</span>}
+              {point.planned && <span className="planned">{t("planned")}</span>}
             </dt>
             <dd>{point.body}</dd>
           </div>

@@ -12,6 +12,7 @@
     "build": "pnpm --filter ./site run build",
     "test": "pnpm --filter ./site run test",
     "typecheck": "pnpm --filter ./site run typecheck",
+    "translations": "pnpm --filter ./site run translations",
     "check:addresses": "pnpm --filter ./site run check:addresses"
   }
 }

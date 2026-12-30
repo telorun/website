@@ -1,0 +1,20 @@
+{
+  "text.expenses": "Výdaje",
+  "text.new-expense": "Nový výdaj",
+  "text.employee": "Jméno",
+  "text.reason": "Účel",
+  "text.amount": "Částka",
+  "text.status": "Stav",
+  "text.cost-centre": "Nákladové středisko",
+  "text.approve": "Schválit",
+  "text.already-approved": "Už je schválený",
+  "value.submitted": "podaný",
+  "value.approved": "schválený",
+  "value.paid": "proplacený",
+  "create": "Vytvořit",
+  "save": "Uložit",
+  "error.required": "Pole „{field}“ je povinné.",
+  "error.amount": "Částka musí být celé číslo, nejméně 1.",
+  "record.train": "Vlak do Berlína",
+  "record.ticket": "Vstupenka na konferenci"
+}

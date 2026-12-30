@@ -3,12 +3,13 @@ import { DropdownMenu } from "radix-ui";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 
+import { message } from "./messages.ts";
 import { THEME_KEY, THEMES, type Theme } from "../theme.ts";
 
 const CHOICES: Record<Theme, { label: string; Icon: typeof Sun }> = {
-  light: { label: "Light", Icon: Sun },
-  dark: { label: "Dark", Icon: Moon },
-  system: { label: "System", Icon: Monitor },
+  light: { label: message("theme.light"), Icon: Sun },
+  dark: { label: message("theme.dark"), Icon: Moon },
+  system: { label: message("theme.system"), Icon: Monitor },
 };
 
 function ThemeMenu() {
@@ -29,7 +30,7 @@ function ThemeMenu() {
   const { Icon } = CHOICES[theme];
   return (
     <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger className="theme-button" aria-label={`Theme: ${CHOICES[theme].label}`}>
+      <DropdownMenu.Trigger className="theme-button" aria-label={message("theme.current", { theme: CHOICES[theme].label })}>
         <Icon size={20} aria-hidden />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

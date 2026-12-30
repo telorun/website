@@ -2,11 +2,12 @@
 
 The landing site of [Telo](https://github.com/telorun/telo): the front page, `/for-developers`,
 `/for-teams` and `/for-ai`, and the permanent redirects from the addresses the documentation had on
-`telo.run` to [`docs.telo.run`](https://docs.telo.run).
+`telo.run` to [`docs.telo.run`](https://docs.telo.run). English stands at the root, and every other
+language under its code, as `/pl`.
 
 Every page is rendered to static HTML when the site is built. Scripts only add behaviour: the
 manifest that follows the reader, the two things to try on the front page, tabs, copy buttons and
-the theme menu. The site is served by Cloudflare Workers static assets, with no Worker code.
+the theme and language menus. The site is served by Cloudflare Workers static assets, with no Worker code.
 
 ## Commands
 
@@ -17,7 +18,8 @@ pnpm install
 pnpm run dev              # http://localhost:4100, reloads on save
 pnpm run build            # the site, in site/build/client
 pnpm run typecheck
-pnpm test                 # redirects, sitemap, the manifests the pages show
+pnpm test                 # redirects, sitemap, the manifests the pages show, translations
+pnpm run translations     # what is missing or outdated in the translations
 pnpm run check:addresses  # after a build: every page, redirect and 404 under Cloudflare's runtime
 ```
 
@@ -26,11 +28,45 @@ pnpm run check:addresses  # after a build: every page, redirect and 404 under Cl
 | Path | What it holds |
 | --- | --- |
 | `redirects.yaml` | Old addresses on `telo.run` and where they lead. |
-| `site/app/routes/` | One file per page. |
-| `site/app/site-pages.ts` | Each page's address, title, description and the files that date it in the sitemap. |
+| `site/app/routes/` | One file per page, for every language. |
+| `site/messages/` | The text of the pages, one directory per language. |
+| `site/app/i18n/locales.ts` | The languages. |
+| `site/app/site-pages.ts` | Each page's address, its message files and the files that date it in the sitemap. |
 | `site/manifests/` | The manifests the pages show. |
 | `site/recorded/` | Output copied from a run of the CLI. |
 | `wrangler.jsonc` | The Cloudflare deployment. |
+
+## Text and translations
+
+The text of a page is in `site/messages/en/<page>.json`; `common.json` and `landing.json` hold what
+pages share, `client.json` what the scripts say, and `app.json` the words of the sample application.
+A message can hold `{placeholders}` and tags:
+`<b>`, `<code>` and `<em>`, and names such as `<docs>` that the page's component turns into links.
+A translation keeps the same ones. `{count:linia|linie|linii}` picks the form of a word for a number
+(one, few, many).
+
+Write a translation as its reader would say it, not sentence by sentence after the English.
+
+`sources.json` beside a translation records which English each message was translated from. When the
+English changes, `pnpm test` fails, and so does CI, until the translation is looked at again. Edit
+it if it needs it, then record that it matches:
+
+```bash
+pnpm run translations                      # lists what to look at
+pnpm run translations pl home:hero.title   # this message matches the English again
+```
+
+`pl --all` records every message, for a new translation; it reviews nothing.
+
+To add a language, add its line to `site/app/i18n/locales.ts` and translate the files of
+`messages/en` into a directory named after its code. Its `share` picture goes into `site/public`. A script written right to left also needs work
+in `styles.css`.
+
+The sample application is translated too: `app.json` holds its labels and status values, and
+`content/manifests/localize.ts` writes them into the manifests, the screens and the excerpts, line for
+line. Put a translated manifest through `telo check` when you change those words. What the CLI itself
+prints is in English in every language, since that is what a reader will see; the `explained` messages
+stand beside it on translated pages.
 
 ## Changing a manifest on the page
 

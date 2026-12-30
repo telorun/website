@@ -4,6 +4,8 @@ import payment from "../../manifests/payment/telo.yaml?raw";
 import screen from "../../manifests/screen/telo.yaml?raw";
 import { addedLines, linesOf } from "../../content/manifest-growth.ts";
 import type { CodeLine } from "../components/Code.tsx";
+import type { Locale } from "../i18n/locales.ts";
+import { sampleIn } from "../i18n/sample.ts";
 import { highlightManifest } from "./manifest-highlight.server.ts";
 
 export interface Stage {
@@ -14,8 +16,8 @@ export interface Stage {
   excerpt: CodeLine[];
 }
 
-export async function loadStages(): Promise<Stage[]> {
-  const sources = [api, screen, payment];
+export async function loadStages(locale: Locale): Promise<Stage[]> {
+  const sources = [api, screen, payment].map(sampleIn(locale).manifest);
   return Promise.all(
     sources.map(async (source, step) => {
       const tokens = await highlightManifest(source);

@@ -1,0 +1,20 @@
+{
+  "text.expenses": "Wydatki",
+  "text.new-expense": "Nowy wydatek",
+  "text.employee": "Pracownik",
+  "text.reason": "Cel",
+  "text.amount": "Kwota",
+  "text.status": "Status",
+  "text.cost-centre": "Centrum kosztów",
+  "text.approve": "Zatwierdź",
+  "text.already-approved": "Już zatwierdzony",
+  "value.submitted": "zgłoszony",
+  "value.approved": "zatwierdzony",
+  "value.paid": "zapłacony",
+  "create": "Utwórz",
+  "save": "Zapisz",
+  "error.required": "Pole {field} jest wymagane.",
+  "error.amount": "Kwota musi być liczbą całkowitą nie mniejszą niż 1.",
+  "record.train": "Pociąg do Berlina",
+  "record.ticket": "Bilet na konferencję"
+}

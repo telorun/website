@@ -1,0 +1,20 @@
+{
+  "text.expenses": "Expenses",
+  "text.new-expense": "New expense",
+  "text.employee": "Employee",
+  "text.reason": "Reason",
+  "text.amount": "Amount",
+  "text.status": "Status",
+  "text.cost-centre": "Cost centre",
+  "text.approve": "Approve",
+  "text.already-approved": "Already approved",
+  "value.submitted": "submitted",
+  "value.approved": "approved",
+  "value.paid": "paid",
+  "create": "Create",
+  "save": "Save",
+  "error.required": "{field} is required.",
+  "error.amount": "Amount must be a whole number, 1 or more.",
+  "record.train": "Train to Berlin",
+  "record.ticket": "Conference ticket"
+}

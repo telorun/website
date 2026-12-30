@@ -1,3 +1,5 @@
+import { message } from "./messages.ts";
+
 // With room to spare and motion allowed, the whole manifest stands beside the steps and follows the
 // one the reader is at.
 export function startStory(): void {
@@ -10,7 +12,7 @@ export function startStory(): void {
   const steps = [...story.querySelectorAll<HTMLElement>("[data-step]")];
   const files = steps.map((step) => {
     const file = step.querySelector<HTMLElement>("[data-full] pre")!.cloneNode(true) as HTMLElement;
-    file.setAttribute("aria-label", `telo.yaml at this step`);
+    file.setAttribute("aria-label", message("story.file"));
     return file;
   });
   let current = -1;
@@ -20,7 +22,7 @@ export function startStory(): void {
     current = step;
     const file = files[step];
     holder.replaceChildren(file);
-    count.textContent = `${steps[step].dataset.total} lines`;
+    count.textContent = message("story.lines", { count: steps[step].dataset.total! });
     links.forEach((link, index) => {
       if (index === step) link.setAttribute("aria-current", "step");
       else link.removeAttribute("aria-current");

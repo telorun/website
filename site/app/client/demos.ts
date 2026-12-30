@@ -1,3 +1,5 @@
+import { message } from "./messages.ts";
+
 // The screen and the interrupted payment a reader can try. Both imitate a recorded run.
 function startScreen(demo: HTMLElement): void {
   const create = demo.querySelector<HTMLButtonElement>("[data-new]")!;
@@ -16,16 +18,16 @@ function startScreen(demo: HTMLElement): void {
     event.preventDefault();
     const [employee, reason, amount] = ["employee", "reason", "amount"].map((name) => field(name).value.trim());
     if (!employee || !reason) {
-      problem.textContent = `${employee ? "Reason" : "Employee"} is required.`;
+      problem.textContent = message("error.required", { field: message(employee ? "text.reason" : "text.employee") });
       return;
     }
     if (!/^[1-9]\d*$/.test(amount)) {
-      problem.textContent = "Amount must be a whole number, 1 or more.";
+      problem.textContent = message("error.amount");
       return;
     }
     problem.textContent = "";
     const row = body.insertRow();
-    for (const value of [employee, reason, amount, "submitted"]) row.insertCell().textContent = value;
+    for (const value of [employee, reason, amount, message("value.submitted")]) row.insertCell().textContent = value;
     form.reset();
     open(false);
     create.focus();
@@ -56,46 +58,44 @@ function startCrash(demo: HTMLElement): void {
   };
 
   function transfer(again: boolean): void {
-    set(1, "running", again ? "running again" : "running");
+    set(1, "running", message(again ? "run.running-again" : "run.running"));
     enable(false, true, false);
     timer = window.setTimeout(
       () => {
-        set(1, "done", "recorded");
-        set(2, "done", "recorded");
+        set(1, "done", message("run.recorded"));
+        set(2, "done", message("run.recorded"));
         const held = document.activeElement === kill;
         enable(true, false, false);
-        approve.textContent = "Try it again";
+        approve.textContent = message("approve.again");
         if (held) approve.focus({ preventScroll: true });
-        log.textContent = again
-          ? "Paid. approve was not repeated, and the interrupted transfer ran again."
-          : "Paid without a crash. Try again, and kill the app during the transfer.";
+        log.textContent = message(again ? "log.paid-after-crash" : "log.paid");
       },
       again ? 3500 : 8000,
     );
   }
 
   approve.addEventListener("click", () => {
-    approve.textContent = "Approve";
-    set(0, "done", "recorded");
-    set(2, "", "waiting");
-    log.textContent = "Approved. The transfer takes 8 seconds, so there is time to kill the app.";
+    approve.textContent = message("approve");
+    set(0, "done", message("run.recorded"));
+    set(2, "", message("run.waiting"));
+    log.textContent = message("log.approved");
     transfer(false);
     moveTo(kill);
   });
   kill.addEventListener("click", () => {
     clearTimeout(timer);
-    set(1, "lost", "interrupted");
-    state.textContent = "The app is gone";
+    set(1, "lost", message("run.interrupted"));
+    state.textContent = message("app.gone");
     state.classList.add("off");
     enable(false, false, true);
-    log.textContent = "kill -9. The record on disk holds approve as finished and no result for the transfer.";
+    log.textContent = message("log.killed");
     moveTo(restart);
   });
   restart.addEventListener("click", () => {
-    state.textContent = "The app is running";
+    state.textContent = message("app.running");
     state.classList.remove("off");
-    set(0, "done", "from the record");
-    log.textContent = "Restarted. The run continues at the step that never finished.";
+    set(0, "done", message("run.from-record"));
+    log.textContent = message("log.restarted");
     transfer(true);
     moveTo(kill);
   });

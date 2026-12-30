@@ -1,0 +1,20 @@
+{
+  "text.expenses": "Onkosten",
+  "text.new-expense": "Nieuwe onkostendeclaratie",
+  "text.employee": "Naam",
+  "text.reason": "Reden",
+  "text.amount": "Bedrag",
+  "text.status": "Status",
+  "text.cost-centre": "Kostenplaats",
+  "text.approve": "Goedkeuren",
+  "text.already-approved": "Al goedgekeurd",
+  "value.submitted": "ingediend",
+  "value.approved": "goedgekeurd",
+  "value.paid": "betaald",
+  "create": "Toevoegen",
+  "save": "Opslaan",
+  "error.required": "{field} is verplicht.",
+  "error.amount": "Bedrag moet een geheel getal van 1 of hoger zijn.",
+  "record.train": "Trein naar Berlijn",
+  "record.ticket": "Congresticket"
+}

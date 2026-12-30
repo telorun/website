@@ -1,0 +1,20 @@
+{
+  "text.expenses": "Gastos",
+  "text.new-expense": "Nuevo gasto",
+  "text.employee": "Empleado",
+  "text.reason": "Motivo",
+  "text.amount": "Importe",
+  "text.status": "Estado",
+  "text.cost-centre": "Centro de costos",
+  "text.approve": "Aprobar",
+  "text.already-approved": "Ya aprobado",
+  "value.submitted": "enviado",
+  "value.approved": "aprobado",
+  "value.paid": "pagado",
+  "create": "Crear",
+  "save": "Guardar",
+  "error.required": "El campo {field} es obligatorio.",
+  "error.amount": "El importe debe ser un número entero mayor o igual que 1.",
+  "record.train": "Tren a Berlín",
+  "record.ticket": "Entrada a un congreso"
+}

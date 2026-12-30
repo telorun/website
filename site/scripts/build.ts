@@ -6,7 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 
-import { ORIGIN, PAGES } from "../app/site-pages.ts";
+import { DEFAULT_LOCALE, LOCALES, localPath } from "../app/i18n/locales.ts";
+import { LOCAL_PAGES, ORIGIN } from "../app/site-pages.ts";
 import { parseRedirects, redirectsFile, withCompanions } from "../content/hosting/redirects.ts";
 import { builtAddresses } from "../content/hosting/requests.ts";
 import { lastChanged, robots, sitemap } from "../content/hosting/sitemap.ts";
@@ -17,7 +18,7 @@ const output = path.join(siteDirectory, "build", "client");
 
 // Read first: a wrong line fails before anything is rendered.
 const written = readFileSync(path.join(siteDirectory, "..", "redirects.yaml"), "utf8");
-const rules = withCompanions(parseRedirects(written, PAGES.map((page) => page.path)));
+const rules = withCompanions(parseRedirects(written, LOCAL_PAGES.map((page) => page.address)));
 const redirects = redirectsFile(rules);
 
 const require = createRequire(path.join(siteDirectory, "package.json"));
@@ -62,11 +63,20 @@ await build({
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(
   path.join(output, "sitemap.xml"),
-  sitemap(PAGES.map((page) => ({ url: `${ORIGIN}${page.path}`, lastmod: lastChanged(siteDirectory, page.sources, today) }))),
+  sitemap(
+    LOCAL_PAGES.map(({ page, locale, address }) => ({
+      url: `${ORIGIN}${address}`,
+      lastmod: lastChanged(siteDirectory, [...page.sources, ...page.messages.map((file) => `messages/${locale}/${file}.json`)], today),
+      alternates: [
+        ...LOCALES.map(({ code }) => ({ language: code, url: `${ORIGIN}${localPath(code, page.path)}` })),
+        { language: "x-default", url: `${ORIGIN}${localPath(DEFAULT_LOCALE, page.path)}` },
+      ],
+    })),
+  ),
 );
 writeFileSync(path.join(output, "robots.txt"), robots(ORIGIN));
 // Again, now that every file is there: a splat or a placeholder must hide none of them.
 parseRedirects(written, builtAddresses(output));
 writeFileSync(path.join(output, "_redirects"), redirects);
 writeFileSync(path.join(output, "_headers"), "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n");
-console.log(`built ${PAGES.length} pages and 404.html, ${rules.length} redirects, into site/build/client`);
+console.log(`built ${LOCAL_PAGES.length} pages in ${LOCALES.length} languages and their 404.html, ${rules.length} redirects, into site/build/client`);

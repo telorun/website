@@ -8,6 +8,7 @@
     "build": "node scripts/build.ts",
     "test": "node --test \"test/*.test.ts\"",
     "typecheck": "react-router typegen && tsc",
+    "translations": "node scripts/translations.ts",
     "check:addresses": "node scripts/check-addresses.ts"
   },
   "dependencies": {

@@ -1,0 +1,20 @@
+{
+  "text.expenses": "Notes de frais",
+  "text.new-expense": "Nouvelle note de frais",
+  "text.employee": "Salarié",
+  "text.reason": "Motif",
+  "text.amount": "Montant",
+  "text.status": "Statut",
+  "text.cost-centre": "Centre de coûts",
+  "text.approve": "Approuver",
+  "text.already-approved": "Déjà approuvée",
+  "value.submitted": "soumise",
+  "value.approved": "approuvée",
+  "value.paid": "payée",
+  "create": "Créer",
+  "save": "Enregistrer",
+  "error.required": "Champ obligatoire : {field}.",
+  "error.amount": "Le montant doit être un nombre entier supérieur ou égal à 1.",
+  "record.train": "Train pour Berlin",
+  "record.ticket": "Billet de conférence"
+}

@@ -1,0 +1,20 @@
+{
+  "text.expenses": "Spesen",
+  "text.new-expense": "Neuer Spesenantrag",
+  "text.employee": "Name",
+  "text.reason": "Grund",
+  "text.amount": "Betrag",
+  "text.status": "Status",
+  "text.cost-centre": "Kostenstelle",
+  "text.approve": "Genehmigen",
+  "text.already-approved": "Bereits genehmigt",
+  "value.submitted": "beantragt",
+  "value.approved": "genehmigt",
+  "value.paid": "bezahlt",
+  "create": "Anlegen",
+  "save": "Speichern",
+  "error.required": "{field} ist ein Pflichtfeld.",
+  "error.amount": "Der Betrag muss eine ganze Zahl ab 1 sein.",
+  "record.train": "Zug nach Berlin",
+  "record.ticket": "Konferenzticket"
+}

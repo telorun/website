@@ -1,0 +1,20 @@
+{
+  "text.expenses": "Despesas",
+  "text.new-expense": "Nova despesa",
+  "text.employee": "Funcionário",
+  "text.reason": "Motivo",
+  "text.amount": "Valor",
+  "text.status": "Status",
+  "text.cost-centre": "Centro de custo",
+  "text.approve": "Aprovar",
+  "text.already-approved": "Já aprovada",
+  "value.submitted": "enviada",
+  "value.approved": "aprovada",
+  "value.paid": "paga",
+  "create": "Criar",
+  "save": "Salvar",
+  "error.required": "O campo {field} é obrigatório.",
+  "error.amount": "O valor deve ser um número inteiro igual ou maior que 1.",
+  "record.train": "Trem para Berlim",
+  "record.ticket": "Inscrição em conferência"
+}

@@ -6,15 +6,15 @@ import path from "node:path";
 import { isDynamic, readRedirectsFile } from "./redirects.ts";
 
 const AT_ONCE = 12;
-const ABSENT = ["/no-such-page/at-all", "/schemas/log-record.json", "/sbom", "/learn/no-such-page"];
+const ABSENT = ["/no-such-page/at-all", "/pl/no-such-page", "/schemas/log-record.json", "/sbom", "/learn/no-such-page"];
 
 /** The files of the built site as the addresses they answer at. */
 export function builtAddresses(directory: string, relative = ""): string[] {
   return readdirSync(path.join(directory, relative), { withFileTypes: true }).flatMap((entry) => {
     const file = `${relative}/${entry.name}`;
     if (entry.isDirectory()) return builtAddresses(directory, file);
-    // Cloudflare reads these two and serves neither; the 404 page is what an unknown address gets.
-    if (/^\/(_redirects|_headers)$/.test(file) || file === "/404.html") return [];
+    // Cloudflare reads these two and serves neither; a 404 page is what an unknown address gets.
+    if (/^\/(_redirects|_headers)$/.test(file) || file.endsWith("/404.html")) return [];
     if (!file.endsWith(".html")) return [file];
     const page = file.slice(0, -".html".length);
     return [page === "/index" ? "/" : page];

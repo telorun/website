@@ -260,8 +260,38 @@ html.js .no-js-only {
   footer :focus-visible {
     outline-color: #fff;
   }
+  .controls {
+    display: flex;
+    gap: 4px;
+  }
   .theme-slot {
     display: flex;
+  }
+  .language {
+    position: relative;
+  }
+  .language summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .language summary::-webkit-details-marker {
+    display: none;
+  }
+  .language .menu {
+    position: absolute;
+    top: 50px;
+    right: 0;
+  }
+  .site-header .language .menu-item {
+    padding: 0 10px;
+    color: var(--foreground);
+  }
+  .site-header .language .menu-item:hover {
+    background: var(--muted);
+    text-decoration: none;
+  }
+  .site-header .language .menu-item:focus-visible {
+    outline: 2px solid var(--primary);
   }
   .theme-button {
     display: grid;
@@ -507,6 +537,21 @@ html.js .no-js-only {
   .code pre.message {
     border-top: 1px solid #ffffff24;
     color: #ffb3ad;
+  }
+  .code .explained {
+    max-width: none;
+    margin: 0;
+    padding: 14px 18px 18px;
+    border-top: 1px solid #ffffff24;
+    color: #fff;
+    font-size: 15px;
+  }
+  .loop .explained {
+    margin-top: 12px;
+    padding: 10px 0 0;
+  }
+  .explained b {
+    display: inline;
   }
   .caption {
     max-width: none;
@@ -1149,7 +1194,7 @@ html.js .no-js-only {
     border-radius: 50%;
     background: #dce8ff;
   }
-  .loop b {
+  .loop li > b {
     display: block;
     font-size: 15px;
   }
@@ -1237,7 +1282,7 @@ html.js .no-js-only {
       column-gap: 18px;
       padding-bottom: 8px;
     }
-    .theme-slot {
+    .controls {
       margin-left: auto;
     }
     .versus,
@@ -1283,6 +1328,9 @@ html.js .no-js-only {
   @media (max-width: 359px) {
     .shown .window .inside {
       padding-inline: 4px;
+    }
+    .shown table {
+      font-size: 11.5px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

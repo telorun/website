@@ -1,4 +1,6 @@
 // The final manifest as a graph of its own references.
+import { useMessages } from "../i18n/messages.tsx";
+
 const NODES = {
   app: [300, 40, "Expenses", "Telo.Application", 15],
   server: [226, 146, "server", "Http.Server", 11],
@@ -45,6 +47,7 @@ function path([from, to, drawn]: [Node, Node, string?]): string {
 }
 
 export function HeroGraph() {
+  const { t } = useMessages("home");
   return (
     <svg
       className="graph"
@@ -52,7 +55,7 @@ export function HeroGraph() {
       width="680"
       height="540"
       role="img"
-      aria-label="The Expenses application drawn as a graph: a server holding a record API, a screen and approvals, which start a recorded payment."
+      aria-label={t("graph")}
     >
       {LINKS.map((link) => (
         <path key={link.join()} d={path(link)} />

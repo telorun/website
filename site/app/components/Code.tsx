@@ -2,6 +2,7 @@ import { Copy } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { Token } from "../content/manifest-highlight.server.ts";
+import { useMessages } from "../i18n/messages.tsx";
 
 export interface CodeLine {
   tokens: Token[];
@@ -25,10 +26,11 @@ export function CodeWindow({ label, note, copy, children }: { label: ReactNode; 
 }
 
 export function CopyButton() {
+  const { t } = useMessages("client");
   return (
     <button type="button" className="copy needs-js" data-copy>
       <Copy size={16} aria-hidden />
-      <span aria-live="polite">Copy</span>
+      <span aria-live="polite">{t("copy")}</span>
     </button>
   );
 }

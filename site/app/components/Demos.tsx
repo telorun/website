@@ -1,60 +1,64 @@
 // What the reader can try: both imitate a recorded run of the app and send nothing.
+import { useMessages } from "../i18n/messages.tsx";
+
 export function ScreenDemo() {
+  const { t } = useMessages("home");
+  const { t: app } = useMessages("app");
   return (
     <figure className="window" data-screen-demo>
       <div className="address">localhost:8080</div>
       <div className="inside">
         <div className="window-head">
-          <b>Expenses</b>
+          <b>{app("text.expenses")}</b>
           <button type="button" className="button primary small needs-js" data-new aria-expanded="false">
-            Create
+            {app("create")}
           </button>
         </div>
         <form className="record-form" hidden noValidate>
           <div className="fields">
             <label>
-              Employee
+              {app("text.employee")}
               <input name="employee" autoComplete="off" />
             </label>
             <label>
-              Reason
+              {app("text.reason")}
               <input name="reason" autoComplete="off" />
             </label>
             <label>
-              Amount
+              {app("text.amount")}
               <input name="amount" inputMode="numeric" autoComplete="off" />
             </label>
           </div>
           <div>
-            <button className="button small">Save</button> <span className="problem" role="status" data-problem />
+            <button className="button small">{app("save")}</button> <span className="problem" role="status" data-problem />
           </div>
         </form>
         <table>
           <thead>
             <tr>
-              <th>Employee</th>
-              <th>Reason</th>
-              <th>Amount</th>
-              <th>Status</th>
+              <th>{app("text.employee")}</th>
+              <th>{app("text.reason")}</th>
+              <th>{app("text.amount")}</th>
+              <th>{app("text.status")}</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>Ada</td>
-              <td>Train to Berlin</td>
+              <td>{app("record.train")}</td>
               <td>180</td>
-              <td>submitted</td>
+              <td>{app("value.submitted")}</td>
             </tr>
             <tr>
               <td>Grace</td>
-              <td>Conference ticket</td>
+              <td>{app("record.ticket")}</td>
               <td>420</td>
-              <td>submitted</td>
+              <td>{app("value.submitted")}</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <figcaption>The screen, imitated on this page. Nothing you type is sent.</figcaption>
+      <figcaption>{t("screen.caption")}</figcaption>
     </figure>
   );
 }
@@ -62,42 +66,40 @@ export function ScreenDemo() {
 const RUN = ["approve", "bankTransfer", "markPaid"];
 
 export function CrashDemo() {
+  const { t, rich } = useMessages("home");
+  const { t: live } = useMessages("client");
   return (
     <figure className="window" data-crash-demo>
       <div className="inside">
         <p className="app-state needs-js" data-app-state>
-          The app is running
+          {live("app.running")}
         </p>
         <ol className="run">
           {RUN.map((step) => (
             <li key={step} data-state="">
               <i aria-hidden />
               <code>{step}</code>
-              <span className="needs-js">waiting</span>
+              <span className="needs-js">{live("run.waiting")}</span>
             </li>
           ))}
         </ol>
         <div className="row needs-js">
           <button type="button" className="button primary small" data-approve>
-            Approve
+            {live("approve")}
           </button>
           <button type="button" className="button small" data-kill disabled>
-            Kill the app
+            {t("crash.kill")}
           </button>
           <button type="button" className="button small" data-restart disabled>
-            Start it again
+            {t("crash.restart")}
           </button>
         </div>
         <p className="run-log needs-js" role="status" data-log>
-          Nothing has been approved yet.
+          {t("crash.idle")}
         </p>
-        <p className="run-log no-js-only">
-          Kill the app during the transfer and the record on disk holds <code>approve</code> as finished and no result
-          for the transfer.
-          Started again, the run continues at the step that never finished, and <code>approve</code> is not repeated.
-        </p>
+        <p className="run-log no-js-only">{rich("crash.still")}</p>
       </div>
-      <figcaption>The run, imitated on this page.</figcaption>
+      <figcaption>{t("crash.caption")}</figcaption>
     </figure>
   );
 }
