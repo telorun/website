@@ -32,6 +32,11 @@ const DEV_PREAMBLE =
 // No hydration: a page is complete as written, and this adds behaviour to it.
 const CLIENT_SCRIPT = import.meta.env.DEV ? "/app/client/main.ts" : "/client/main.js";
 
+// Privacy-friendly analytics by Plausible, on the built site only.
+const ANALYTICS_SCRIPT = "https://a.codenet.pl/js/pa-CxreGt3QlgiPcRqGJM7zG.js";
+const ANALYTICS_INIT =
+  "window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()";
+
 /** The words of the scripts, in the language of the page. */
 function clientMessages(locale: Locale): string {
   const messages = Object.entries({ ...messagesOf(locale, "client"), ...messagesOf(locale, "app") });
@@ -51,6 +56,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
         {/* The letters English does without. */}
         {(locale === "pl" || locale === "cs") && <link {...fontPreload(geistExtended)} />}
+        {import.meta.env.PROD && <script async src={ANALYTICS_SCRIPT} />}
+        {import.meta.env.PROD && <script dangerouslySetInnerHTML={{ __html: ANALYTICS_INIT }} />}
       </head>
       <body>
         <a className="skip" href="#content">
