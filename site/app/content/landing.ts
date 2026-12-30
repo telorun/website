@@ -11,14 +11,11 @@ export const MODULES = (["queue", "queue-sql", "durable", "idempotency", "lease"
   href: moduleAt(code),
 }));
 
-export const EXAMPLES = (
-  [
-    { code: "approval-workflow", anchor: "i-want-an-expense-approved-and-paid-exactly-once-even-if-the-app-stops" },
-    { code: "todo-app", anchor: "i-want-an-app-to-track-my-todos-with-an-api-and-an-admin-screen" },
-    { code: "nightly-report", anchor: "i-want-a-report-generated-on-a-schedule-and-to-read-it-afterwards" },
-    { code: "support-inbox-mcp", anchor: "i-want-to-let-an-assistant-work-my-support-inbox" },
-  ] as const
-).map(({ code, anchor }) => ({ code, message: `example.${code}` as const, href: `${DOCS}/examples#${anchor}` }));
+export const EXAMPLES = (["approval-workflow", "todo-app", "nightly-report", "support-inbox-mcp"] as const).map((code) => ({
+  code,
+  message: `example.${code}` as const,
+  href: `${DOCS}/examples/${code}`,
+}));
 
 /** The first way to start is the prompt, which is a message. */
 export const COMMANDS = [
